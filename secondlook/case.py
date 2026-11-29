@@ -56,7 +56,7 @@ class Decision:
     other_inputs: list[str] = field(default_factory=list)  # What the person also weighed
 
     def __post_init__(self) -> None:
-        if self.decided_by.strip().lower() in {"", TOOL_ACTOR}:
+        if self.decided_by.strip().lower() in {"", TOOL_ACTOR, self.tool_name.strip().lower()}:
             raise CaseError("A person must own the decision. The tool cannot be the decision owner.")
         if not self.factors:
             raise CaseError("Record the main factors, or the explanation cannot say anything useful.")
@@ -145,7 +145,7 @@ class Case:
     def assign_reviewer(self, on: date, reviewer: str) -> None:
         self._open("review")
         name = reviewer.strip()
-        if name.lower() in {"", TOOL_ACTOR}:
+        if name.lower() in {"", TOOL_ACTOR, self.decision.tool_name.strip().lower()}:
             raise CaseError("A person must do the review. The tool cannot review its own output.")
         if name.lower() == self.decision.decided_by.strip().lower():
             raise CaseError("The reviewer cannot be the person who made the original decision.")

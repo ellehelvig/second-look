@@ -44,7 +44,7 @@ Python 3.10 or later, standard library only.
 
 ```bash
 python -m secondlook                        # run the fictional case end to end
-python -m unittest discover -s tests -v     # 22 tests
+python -m unittest discover -s tests -v     # 38 tests
 ```
 
 The fictional case: a screening tool sorts Jordan Rivera's application into the last group because it read 1 year of SQL instead of 4. Jordan gets the explanation, asks for a correction and a review, and a different recruiter reverses the decision. Read the [generated explanation](docs/example-explanation.md).
