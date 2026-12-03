@@ -24,7 +24,7 @@ flowchart LR
     E --> R["Person asks for<br/>human review"]
     C --> R
     R --> V["Different reviewer<br/>reconsiders, with a rationale"]
-    V --> K["Records kept<br/>at least 3 years"]
+    V --> K["Retention date calculated<br/>Storage not implemented"]
 ```
 
 ## Rules the code enforces
@@ -56,6 +56,8 @@ The fictional case: a screening tool sorts Jordan Rivera's application into the 
 ## What this does not do
 
 - It does not decide whether a tool is covered by any law. Counsel does.
+- It does not authenticate callers. Reviewer names are supplied fields; name checks do not establish a real person's identity or access rights.
+- It calculates a retention date, but case records are in memory. Durable storage, deletion controls, and enforcement of a retention period are not implemented.
 - It does not connect to an applicant tracking system or HR system.
 - It does not use real candidate or employee data, and should not.
 - It does not reflect the Colorado attorney general's rules, which were not yet published when this was built.
