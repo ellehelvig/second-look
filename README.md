@@ -67,3 +67,5 @@ Built with Claude, which wrote the code and tests under my direction. I defined 
 ## Author
 
 Elle Helvig. HR and talent strategist, 10+ years in enterprise technology. More work at [ellehelvig.github.io](https://ellehelvig.github.io).
+
+Licensed under the [MIT License](LICENSE).
