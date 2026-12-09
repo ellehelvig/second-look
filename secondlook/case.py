@@ -99,10 +99,12 @@ class Case:
         """Notice that a covered tool is in use, at the point of interaction."""
         if on > self.decision.decided_on:
             raise CaseError("Notice must come at or before the point of interaction, not after the decision.")
+        self._check_event_date(on, before_decision=True)
         self.notice_given_on = on
         self._record(on, by, "Notice given that an automated tool is used in this decision.")
 
     def send_explanation(self, on: date, by: str) -> str:
+        self._check_event_date(on)
         if not self.decision.adverse:
             raise CaseError("Explanations in this flow are for adverse decisions.")
         from .explain import explanation_text
@@ -114,6 +116,7 @@ class Case:
         return text
 
     def receive_request(self, request: Request) -> None:
+        self._check_event_date(request.received_on)
         if request.kind not in {"data_access", "correction", "review"}:
             raise CaseError(f"Unknown request type: {request.kind}")
         if request.kind == "correction":
@@ -127,12 +130,14 @@ class Case:
         self._record(request.received_on, self.decision.subject, f"Requested {request.kind.replace('_', ' ')}.")
 
     def answer_data_access(self, on: date, by: str) -> dict[str, str]:
+        self._check_event_date(on)
         request = self._open("data_access")
         request.resolved_on, request.resolution = on, "Data the tool used was sent."
         self._record(on, by, "Sent the data the tool used.")
         return dict(self.decision.data_used)
 
     def decide_correction(self, on: date, by: str, accept: bool, reason: str) -> None:
+        self._check_event_date(on)
         if not reason.strip():
             raise CaseError("Say why a correction was accepted or declined.")
         request = self._open("correction")
@@ -143,6 +148,7 @@ class Case:
         self._record(on, by, f"Correction to '{request.field_name}' {'accepted' if accept else 'declined'}.")
 
     def assign_reviewer(self, on: date, reviewer: str) -> None:
+        self._check_event_date(on)
         self._open("review")
         name = reviewer.strip()
         if name.lower() in {"", TOOL_ACTOR, self.decision.tool_name.strip().lower()}:
@@ -153,6 +159,7 @@ class Case:
         self._record(on, "HR operations", f"Review assigned to {name}.")
 
     def reconsider(self, on: date, reviewer: str, outcome: str, rationale: str) -> None:
+        self._check_event_date(on)
         request = self._open("review")
         if reviewer != self.reviewer:
             raise CaseError("Only the assigned reviewer can record the review.")
@@ -163,7 +170,7 @@ class Case:
         if any(r.kind == "correction" and r.resolved_on is None for r in self.requests):
             raise CaseError("Decide every pending correction before the review, so the review sees the right data.")
         corrected = [r.field_name for r in self.requests if r.kind == "correction" and r.resolution.startswith("Accepted")]
-        if corrected and not any(f.lower() in rationale.lower() for f in corrected):
+        if corrected and not all(f.lower() in rationale.lower() for f in corrected):
             raise CaseError(f"The rationale must say how the corrected data was weighed: {', '.join(corrected)}.")
         self.review_outcome, self.review_rationale = outcome, rationale
         request.resolved_on, request.resolution = on, f"Review {outcome}."
@@ -197,6 +204,13 @@ class Case:
         return items
 
     # ----- helpers -----------------------------------------------------------
+
+    def _check_event_date(self, on: date, before_decision: bool = False) -> None:
+        """Validate before mutating state; the case history is chronological."""
+        if not before_decision and on < self.decision.decided_on:
+            raise CaseError("A case step cannot precede the decision.")
+        if self.log and on < self.log[-1].on:
+            raise CaseError("A case step cannot precede the latest recorded event.")
 
     def _open(self, kind: str) -> Request:
         for r in self.requests:

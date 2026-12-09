@@ -39,7 +39,8 @@ These are checks in [secondlook/case.py](secondlook/case.py), each with a test, 
 - The explanation is built only from the case record, from templates. No model writes it, so it cannot claim more than the record shows.
 - A correction must name data the tool actually used, and accepting or declining it needs a reason.
 - The reviewer cannot be the person who made the original decision, or the tool.
-- A review cannot close while a correction is pending, and its rationale must say how any corrected data was weighed. A one-line sign-off is rejected.
+- A review cannot close while a correction is pending, and its rationale must name every accepted correction and say how the corrected data was weighed. A one-line sign-off is rejected.
+- Steps cannot be recorded before the decision or out of chronological order. Notice may precede the decision.
 - Deadlines are computed, and anything late is flagged.
 
 ## Try it
@@ -55,7 +56,7 @@ python3 -m unittest discover -s tests -v
 
 If your supported Python installation uses `python` instead of `python3`, use that command consistently.
 
-Expected: the fictional case `LF-2027-0142` prints a timeline, a correction accepted for SQL experience, a different reviewer changing the decision, and the explanation sent to the candidate. The test command runs 38 tests and ends with `OK`. The example makes no network calls or changes to an HR system.
+Expected: the fictional case `LF-2027-0142` prints a timeline, a correction accepted for SQL experience, a different reviewer changing the decision, and the explanation sent to the candidate. The test command runs 45 tests and ends with `OK`. The example makes no network calls or changes to an HR system.
 
 The fictional case: a screening tool sorts Jordan Rivera's application into the last group because it read 1 year of SQL instead of 4. Jordan gets the explanation, asks for a correction and a review, and a different recruiter reverses the decision. Read the [generated explanation](docs/example-explanation.md).
 
@@ -77,3 +78,5 @@ Built with Claude, which wrote the code and tests under my direction. I defined 
 ## Author
 
 Elle Helvig. HR and talent strategist, 10+ years in enterprise technology. More work at [ellehelvig.github.io](https://ellehelvig.github.io).
+
+Licensed under the [MIT License](LICENSE).
