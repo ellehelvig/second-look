@@ -13,7 +13,7 @@ It is built around Colorado's automated decision-making law (SB 26-189), signed 
 
 Current enforcement, court, and rulemaking status were not verified. Counsel should check before relying on these dates.
 
-[Walkthrough](https://ellehelvig.github.io/walkthroughs.html#second-look) · [Try](#try-it) · [Evidence](docs/example-explanation.md)
+[Walkthrough](https://ellehelvig.github.io/walkthroughs.html#second-look) · [Run locally](#try-it) · [Evidence](docs/example-explanation.md)
 
 The walkthrough opens in your browser and explains the workflow, what I learned, and its limits using fictional data.
 
