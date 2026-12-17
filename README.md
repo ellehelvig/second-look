@@ -1,5 +1,7 @@
 # Second Look
 
+Independent portfolio work using fictional data. No measured business outcome or production-readiness claim.
+
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/second-look-mobile-dark.svg">
   <source media="(max-width: 600px)" srcset="assets/second-look-mobile-light.svg">
@@ -9,26 +11,30 @@
 
 When an automated tool helps make an employment decision that goes against someone, what happens next? Second Look is a small, tested workflow for that moment: notice, a plain-language explanation, a chance to fix wrong data, and a review by a different person.
 
-It is built around Colorado's automated decision-making law (SB 26-189), signed in May 2026 with duties starting 1 January 2027, and it keeps the EU timeline in view. Everything here is fictional. It is a reference design, not a product, and not legal advice.
-
-Current enforcement, court, and rulemaking status were not verified. Counsel should check before relying on these dates.
+**For HR and talent teams designing an explanation and reconsideration process.** Everything here is fictional. It is a reference design, not a product, and not legal advice. Legal coverage and timing need a separate review; this README does not maintain a legal calendar.
 
 [Walkthrough](https://ellehelvig.github.io/walkthroughs.html#second-look) · [Run locally](#try-it) · [Evidence](docs/example-explanation.md)
 
 The walkthrough opens in your browser and explains the workflow, what I learned, and its limits using fictional data.
+
+## What I decided and what was tested
+
+Built with Claude, which wrote the code and tests under my direction. I defined the problem and approve everything published here.
+
+I made correction and reconsideration substantive: a different reviewer must address every accepted correction, pending corrections block closure, and events must be chronological. The [dated validation record](docs/portfolio-validation.md) records the fictional case and 45 passing tests. They demonstrate coded workflow rules, not legal compliance, real hiring outcomes or HR-system integration.
 
 ## The flow
 
 ```mermaid
 flowchart LR
     N["Notice at the point<br/>of interaction"] --> D["Decision<br/>owned by a person"]
-    D -- adverse --> E["Plain-language explanation<br/>within 30 days"]
+    D -- adverse --> E["Plain-language explanation<br/>within the example deadline"]
     E --> A["Person asks for<br/>their data"]
     E --> C["Person asks for<br/>a correction"]
     E --> R["Person asks for<br/>human review"]
     C --> R
     R --> V["Different reviewer<br/>reconsiders, with a rationale"]
-    V --> K["Records kept<br/>at least 3 years"]
+    V --> K["Records kept<br/>with an example retention date"]
 ```
 
 ## Rules the code enforces
@@ -62,18 +68,14 @@ The fictional case: a screening tool sorts Jordan Rivera's application into the 
 
 ## What each step is based on
 
-[docs/requirements-map.md](docs/requirements-map.md) maps each step to the Colorado act's summary and the EU dates, with links to official sources. It also lists what the sources leave open, such as what counts as an adverse outcome and how fast a review must happen. Those are set as organization policy in code, so nobody mistakes a policy choice for a legal requirement.
+[docs/requirements-map.md](docs/requirements-map.md) separates the example’s design rules from legal review, links the official source used as a reference, and identifies the timing values that a qualified reviewer must confirm before adaptation.
 
 ## What this does not do
 
 - It does not decide whether a tool is covered by any law. Counsel does.
 - It does not connect to an applicant tracking system or HR system.
 - It does not use real candidate or employee data, and should not.
-- It does not reflect the Colorado attorney general's rules, which were not yet published when this was built.
-
-## How this was built
-
-Built with Claude, which wrote the code and tests under my direction. I defined the problem and approve everything published here.
+- It does not establish the current rulemaking, court or enforcement position in any jurisdiction.
 
 ## Author
 
