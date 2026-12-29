@@ -9,7 +9,7 @@ import unittest
 from datetime import date
 
 from secondlook import Case, CaseError, Policy, Request
-from test_case import decision
+from test_case import decision, person
 
 
 def review_case(**overrides):
@@ -36,8 +36,8 @@ class ValidStepsStillWork(unittest.TestCase):
 
     def test_review_flow_closes_with_valid_inputs(self):
         case = review_case()
-        case.assign_reviewer(date(2027, 3, 6), "Lee Park")
-        case.reconsider(date(2027, 3, 9), "Lee Park", "changed", RATIONALE)
+        case.assign_reviewer(date(2027, 3, 6), person("Lee Park"))
+        case.reconsider(date(2027, 3, 9), "Lee Park", "changed", RATIONALE, evidence=["The full file"])
         self.assertEqual(case.review_outcome, "changed")
         self.assertIsNotNone(case.requests[0].resolved_on)
 
@@ -67,8 +67,8 @@ class RulesTheSuiteMissed(unittest.TestCase):
         case = Case("C1", decision())
         case.send_explanation(date(2027, 3, 5), "HR")
         case.receive_request(Request("data_access", date(2027, 3, 5)))
-        self.assertEqual(case.overdue(date(2027, 4, 4)), [])
-        self.assertEqual(len(case.overdue(date(2027, 4, 5))), 1)
+        self.assertEqual(case.overdue(date(2027, 4, 19)), [])
+        self.assertEqual(len(case.overdue(date(2027, 4, 20))), 1)
 
     def test_declined_correction_leaves_data_alone(self):
         case = Case("C1", decision())
@@ -92,13 +92,13 @@ class RulesTheSuiteMissed(unittest.TestCase):
 
     def test_outcome_must_be_upheld_or_changed(self):
         case = review_case()
-        case.assign_reviewer(date(2027, 3, 6), "Lee Park")
+        case.assign_reviewer(date(2027, 3, 6), person("Lee Park"))
         with self.assertRaises(CaseError):
-            case.reconsider(date(2027, 3, 9), "Lee Park", "approved", RATIONALE)
+            case.reconsider(date(2027, 3, 9), "Lee Park", "approved", RATIONALE, evidence=["The full file"])
 
     def test_review_needs_an_assigned_reviewer(self):
         with self.assertRaises(CaseError):
-            review_case().reconsider(date(2027, 3, 9), "Lee Park", "upheld", RATIONALE)
+            review_case().reconsider(date(2027, 3, 9), "Lee Park", "upheld", RATIONALE, evidence=["The full file"])
 
 
 class ToolByName(unittest.TestCase):
@@ -110,7 +110,7 @@ class ToolByName(unittest.TestCase):
 
     def test_tool_name_cannot_review(self):
         with self.assertRaises(CaseError):
-            review_case().assign_reviewer(date(2027, 3, 6), "Calibration Helper")
+            review_case().assign_reviewer(date(2027, 3, 6), person("Calibration Helper"))
 
 
 if __name__ == "__main__":

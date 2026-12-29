@@ -2,7 +2,7 @@ import unittest
 from datetime import date
 
 from secondlook import Case, CaseError, Request
-from test_case import decision
+from test_case import decision, person
 
 
 class HistoryRules(unittest.TestCase):
@@ -22,10 +22,10 @@ class HistoryRules(unittest.TestCase):
     def test_review_cannot_close_before_assignment(self):
         case = Case("audit", decision())
         case.receive_request(Request("review", date(2027, 3, 5)))
-        case.assign_reviewer(date(2027, 3, 6), "Reviewer")
+        case.assign_reviewer(date(2027, 3, 6), person("Reviewer"))
         for on in [date(2020, 1, 1), date(2027, 3, 5)]:
             with self.subTest(on=on), self.assertRaises(CaseError):
-                case.reconsider(on, "Reviewer", "changed", "I reviewed all relevant facts carefully and reached this conclusion independently.")
+                case.reconsider(on, "Reviewer", "changed", "I reviewed all relevant facts carefully and reached this conclusion independently.", evidence=["The full file"])
         self.assertIsNone(case.review_outcome)
         self.assertIsNone(case.requests[0].resolved_on)
 
@@ -40,15 +40,15 @@ class HistoryRules(unittest.TestCase):
                     elif kind == "correction":
                         case.decide_correction(date(2027, 3, 4), "HR", True, "Checked evidence")
                     else:
-                        case.assign_reviewer(date(2027, 3, 4), "Reviewer")
+                        case.assign_reviewer(date(2027, 3, 4), person("Reviewer"))
                 self.assertIsNone(case.requests[0].resolved_on)
 
     def test_notice_before_decision_and_same_day_steps_are_valid(self):
         case = Case("audit", decision())
         case.give_notice(date(2027, 2, 28), "HR")
         case.receive_request(Request("review", date(2027, 3, 1)))
-        case.assign_reviewer(date(2027, 3, 1), "Reviewer")
-        case.reconsider(date(2027, 3, 1), "Reviewer", "changed", "I reviewed all relevant facts carefully and reached this conclusion independently.")
+        case.assign_reviewer(date(2027, 3, 1), person("Reviewer"))
+        case.reconsider(date(2027, 3, 1), "Reviewer", "changed", "I reviewed all relevant facts carefully and reached this conclusion independently.", evidence=["The full file"])
         self.assertEqual(case.review_outcome, "changed")
 
     def test_every_accepted_correction_must_be_named(self):
@@ -58,11 +58,11 @@ class HistoryRules(unittest.TestCase):
         for _ in range(2):
             case.decide_correction(date(2027, 3, 6), "HR", True, "Verified evidence")
         case.receive_request(Request("review", date(2027, 3, 7)))
-        case.assign_reviewer(date(2027, 3, 8), "Reviewer")
+        case.assign_reviewer(date(2027, 3, 8), person("Reviewer"))
         with self.assertRaises(CaseError):
-            case.reconsider(date(2027, 3, 9), "Reviewer", "changed", "I considered Projects led carefully and reviewed supporting evidence before reaching my revised decision.")
+            case.reconsider(date(2027, 3, 9), "Reviewer", "changed", "I considered Projects led carefully and reviewed supporting evidence before reaching my revised decision.", evidence=["The full file"])
         self.assertIsNone(case.review_outcome)
-        case.reconsider(date(2027, 3, 9), "Reviewer", "changed", "Projects led and Tenure in level (months) were corrected and both informed my revised decision.")
+        case.reconsider(date(2027, 3, 9), "Reviewer", "changed", "Projects led and Tenure in level (months) were corrected and both informed my revised decision.", evidence=["The full file"])
         self.assertEqual(case.review_outcome, "changed")
 
     def test_later_notice_cannot_rewrite_history(self):
