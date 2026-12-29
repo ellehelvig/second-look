@@ -46,3 +46,30 @@ What you can do:
 
 To make any of these requests, reply to this message or use the contact in your original notice. Reference: case {case.case_id}.
 """
+
+
+def review_response_text(case: "Case") -> str:
+    """The reply after a review: outcome, type of review, evidence, and reasons."""
+    d = case.decision
+    result = (
+        "The original decision has been changed." if case.review_outcome == "changed"
+        else "The original decision stands."
+    )
+    return f"""Subject: The result of your review request
+
+Dear {d.subject},
+
+You asked for a person to review the outcome of your {d.decision_type}. {result}
+
+{case.reviewer.name} reviewed the full decision. This was a review by a person, not a second run of the tool. The reviewer did not make the original decision and has the authority to change it.
+
+What the reviewer looked at:
+
+{_list(case.review_evidence)}
+
+Why:
+
+{case.review_rationale}
+
+If any of the information we hold about you is still wrong, reply to this message and tell us what to correct. Reference: case {case.case_id}.
+"""

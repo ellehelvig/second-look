@@ -1,8 +1,18 @@
 import unittest
 from datetime import date
 
-from secondlook import Case, CaseError, Decision, Policy, Request
+from secondlook import Case, CaseError, Decision, Policy, Request, Reviewer
 from secondlook.example import build_case
+
+
+def person(name, **overrides):
+    values = dict(
+        authority="Can reverse a promotion decision",
+        training="Completed reviewer training for this tool",
+        independence="Outside the reporting line; protected from retaliation",
+    )
+    values.update(overrides)
+    return Reviewer(name=name, **values)
 
 
 def decision(**overrides):
@@ -17,6 +27,8 @@ def decision(**overrides):
         tool_role="it summarized peer feedback into themes",
         factors=["Peer feedback themes"],
         data_used={"Projects led": "2", "Tenure in level (months)": "14"},
+        intended_use="Summarize feedback before a calibration meeting",
+        limitations="Can miss sarcasm and short comments",
     )
     values.update(overrides)
     return Decision(**values)
@@ -105,42 +117,42 @@ class Review(unittest.TestCase):
 
     def test_original_decider_cannot_review(self):
         with self.assertRaises(CaseError):
-            self.case.assign_reviewer(date(2027, 3, 6), "dana wu")
+            self.case.assign_reviewer(date(2027, 3, 6), person("dana wu"))
 
     def test_tool_cannot_review(self):
         with self.assertRaises(CaseError):
-            self.case.assign_reviewer(date(2027, 3, 6), "tool")
+            self.case.assign_reviewer(date(2027, 3, 6), person("tool"))
 
     def test_only_assigned_reviewer_records(self):
-        self.case.assign_reviewer(date(2027, 3, 6), "Lee Park")
+        self.case.assign_reviewer(date(2027, 3, 6), person("Lee Park"))
         with self.assertRaises(CaseError):
-            self.case.reconsider(date(2027, 3, 9), "Someone Else", "upheld", "word " * 12)
+            self.case.reconsider(date(2027, 3, 9), "Someone Else", "upheld", "word " * 12, evidence=["The full file"])
 
     def test_one_line_rationale_rejected(self):
-        self.case.assign_reviewer(date(2027, 3, 6), "Lee Park")
+        self.case.assign_reviewer(date(2027, 3, 6), person("Lee Park"))
         with self.assertRaises(CaseError):
-            self.case.reconsider(date(2027, 3, 9), "Lee Park", "upheld", "Agree with original.")
+            self.case.reconsider(date(2027, 3, 9), "Lee Park", "upheld", "Agree with original.", evidence=["The full file"])
 
     def test_pending_correction_blocks_review(self):
         self.case.receive_request(Request("correction", date(2027, 3, 5), field_name="Projects led", corrected_value="3"))
-        self.case.assign_reviewer(date(2027, 3, 6), "Lee Park")
+        self.case.assign_reviewer(date(2027, 3, 6), person("Lee Park"))
         with self.assertRaises(CaseError):
-            self.case.reconsider(date(2027, 3, 9), "Lee Park", "upheld", "I reviewed the full file and the feedback themes carefully today.")
+            self.case.reconsider(date(2027, 3, 9), "Lee Park", "upheld", "I reviewed the full file and the feedback themes carefully today.", evidence=["The full file"])
 
     def test_rationale_must_address_corrected_field(self):
         self.case.receive_request(Request("correction", date(2027, 3, 5), field_name="Projects led", corrected_value="3"))
         self.case.decide_correction(date(2027, 3, 6), "HR", accept=True, reason="Project list confirms three.")
-        self.case.assign_reviewer(date(2027, 3, 6), "Lee Park")
+        self.case.assign_reviewer(date(2027, 3, 6), person("Lee Park"))
         with self.assertRaises(CaseError):
-            self.case.reconsider(date(2027, 3, 9), "Lee Park", "upheld", "I reviewed the full file and the feedback themes carefully today.")
+            self.case.reconsider(date(2027, 3, 9), "Lee Park", "upheld", "I reviewed the full file and the feedback themes carefully today.", evidence=["The full file"])
         self.case.reconsider(date(2027, 3, 9), "Lee Park", "upheld",
-                             "Projects led is now 3, which I weighed, but tenure in level is still below the bar.")
+                             "Projects led is now 3, which I weighed, but tenure in level is still below the bar.", evidence=["The full file"])
         self.assertEqual(self.case.review_outcome, "upheld")
 
 
 class Example(unittest.TestCase):
     def test_example_runs_and_changes_outcome(self):
-        case, explanation = build_case()
+        case, explanation, _ = build_case()
         self.assertEqual(case.review_outcome, "changed")
         self.assertEqual(case.overdue(date(2027, 3, 1)), [])
         self.assertIn("Screening Assistant", explanation)
